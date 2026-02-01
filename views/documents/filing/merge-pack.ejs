@@ -1,60 +1,92 @@
 <div class="card">
   <div class="card-body">
 
-    <h5 class="mb-3">Merge Pack</h5>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Merge Pack</h5>
+        <button class="btn btn-warning btn-sm" onclick="saveMergePack()">
+            <i class="mdi mdi-content-save-move me-1"></i> Save Merge Order
+        </button>
+    </div>
 
     <p class="text-muted">
-      Arrange documents in the order they should appear in the final filing pack.
+      Drag and drop items to arrange the order for the final filing pack.
     </p>
 
-    <!-- Document List (UI placeholder) -->
-    <ul class="list-group mb-3">
-
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        <span>Petition</span>
-        <span class="badge bg-secondary">v1</span>
-      </li>
-
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        <span>Affidavit</span>
-        <span class="badge bg-secondary">v2</span>
-      </li>
-
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        <span>Annexure A</span>
-        <span class="badge bg-secondary">v1</span>
-      </li>
+    <ul id="sortable-list" class="list-group mb-3">
+        
+        <% if (documents && documents.length > 0) { %>
+            <% documents.forEach((doc, index) => { %>
+                <li class="list-group-item d-flex justify-content-between align-items-center" data-id="<%= doc.id %>" style="cursor: move;">
+                    <div class="d-flex align-items-center">
+                        <i class="mdi mdi-drag-vertical me-2 text-muted"></i>
+                        <div>
+                            <strong><%= doc.title %></strong>
+                            <small class="text-muted d-block"><%= doc.document_type %></small>
+                        </div>
+                    </div>
+                    <span class="badge bg-soft-primary text-primary">v1</span>
+                </li>
+            <% }) %>
+        <% } else { %>
+            <li class="list-group-item text-center text-muted py-4">
+                No documents uploaded yet. Go to "Upload Pleadings" tab first.
+            </li>
+        <% } %>
 
     </ul>
 
-    <div class="d-flex justify-content-end">
-  <button
-    class="btn btn-warning"
-    onclick="saveMergePack()">
-    Generate Merge Pack
-  </button>
+  </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+
 <script>
+  // 1. Initialize Drag and Drop
+  var el = document.getElementById('sortable-list');
+  if(el) {
+      Sortable.create(el, { 
+          animation: 150,
+          ghostClass: 'bg-light' 
+      });
+  }
+
+  // 2. Save Function (Reads the actual order)
   function saveMergePack() {
-    fetch('/api/filing/<%= matterId %>/merge', {
+    // Select all list items in their CURRENT visual order
+    const items = document.querySelectorAll('#sortable-list li');
+    const payload = [];
+
+    // Build the array
+    items.forEach((item, index) => {
+        const id = item.getAttribute('data-id');
+        if (id) {
+            payload.push({ 
+                id: id,       // The Document ID
+                order: index + 1 // The new order (1, 2, 3...)
+            });
+        }
+    });
+
+    if(payload.length === 0) return alert("No documents to merge!");
+
+    // Send to Backend
+    fetch('/filing/<%= matterId %>/merge', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        documents: [
-          { document_id: 1, order: 1 },
-          { document_id: 2, order: 2 }
-        ]
+        documents: payload,
+        // FIXED: Send the ID of the currently selected pack
+        pack_id: '<%= (locals.currentPack) ? currentPack.id : "" %>' 
       })
     })
     .then(res => res.json())
     .then(data => {
       if (data.success) {
-        alert('Merge pack saved successfully');
+        alert('Merge order saved successfully!');
       } else {
-        alert('Failed to save merge pack');
+        alert('Failed to save order.');
       }
     })
     .catch(err => {
@@ -63,7 +95,3 @@
     });
   }
 </script>
-
-
-  </div>
-</div>

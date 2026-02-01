@@ -1,4 +1,5 @@
 <%- include('../partials/html') %>
+
 <head>
   <%- include('../partials/title-meta', { title: 'Document Templates' }) %>
   <%- include('../partials/head-css') %>
@@ -11,35 +12,55 @@
   <div class="page-content">
     <div class="page-container">
 
-      <div class="d-flex justify-content-between mb-3">
-        <h4>Document Templates</h4>
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="page-title">Document Templates</h4>
         <a href="/documents/templates/create" class="btn btn-primary">
           Create Template
         </a>
       </div>
 
       <div class="card">
-        <div class="card-body">
-          <table class="table table-bordered">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Created</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Petition Format</td>
-                <td>Civil</td>
-                <td>1/16/2026</td>
-                <td>
-                  <button class="btn btn-sm btn-outline-primary">View</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover table-centered mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Name</th>
+                  <th>Category</th>
+                  <th>Created At</th>
+                  <th class="text-end pe-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (templates && templates.length > 0) { %>
+                  <% templates.forEach(template => { %>
+                    <tr>
+                      <td class="ps-4">
+                        <span class="fw-medium"><%= template.name %></span>
+                      </td>
+                      <td>
+                        <% if (template.category) { %>
+                            <span class="badge badge-outline-secondary"><%= template.category %></span>
+                        <% } else { %>
+                            <span class="text-muted">-</span>
+                        <% } %>
+                      </td>
+                      <td><%= new Date(template.created_at).toLocaleDateString() %></td>
+                      <td class="text-end pe-4">
+                        <button class="btn btn-sm btn-outline-primary">Use Template</button>
+                      </td>
+                    </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="4" class="text-center py-5 text-muted">
+                      No templates found. Create one to get started!
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -47,6 +68,7 @@
     <%- include('../partials/footer') %>
   </div>
 </div>
+
 <%- include('../partials/footer-scripts') %>
 </body>
 </html>

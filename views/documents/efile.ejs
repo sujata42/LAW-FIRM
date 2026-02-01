@@ -1,8 +1,19 @@
 <%- include('../partials/html') %>
 
 <head>
-  <%- include('../partials/title-meta', { title: title }) %>
+  <%- include('../partials/title-meta', { title: "E-Filing Workspace" }) %>
   <%- include('../partials/head-css') %>
+
+  <style>
+      .nav-pills .nav-link { border-radius: 0.5rem; font-weight: 500; color: #495057; text-align: left; margin-bottom: 5px; }
+      .nav-pills .nav-link.active { background-color: #0d6efd; color: #fff; }
+      .nav-pills .nav-link i { margin-right: 10px; width: 20px; text-align: center; }
+      .tab-content { padding: 5px; }
+      .card { border: 1px solid #e9ecef; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); margin-bottom: 20px; }
+      .badge-soft-success { background-color: rgba(52, 195, 143, 0.18); color: #34c38f; }
+      .badge-soft-warning { background-color: rgba(241, 180, 76, 0.18); color: #f1b44c; }
+      .badge-soft-secondary { background-color: rgba(116, 120, 141, 0.18); color: #74788d; }
+  </style>
 </head>
 
 <body>
@@ -11,82 +22,289 @@
   <%- include('../partials/menu') %>
 
   <div class="page-content">
-    <div class="page-container">
+    <div class="container-fluid">
 
-      <!-- Header -->
-      <div class="page-title-box mb-3">
-        <h4 class="page-title">Filing Workspace</h4>
-        <p class="text-muted mb-0">Matter #<%= matterId %></p>
+      <div class="row mb-4 align-items-center">
+        <div class="col-sm-6">
+            <div class="page-title-box">
+                <h4 class="page-title">Filing Workspace</h4>
+                <p class="text-muted mb-0">Matter #<%= matterId %> &bull; Manage pleadings, evidence, and filing packs.</p>
+            </div>
+        </div>
+        
+        <div class="col-sm-6 text-sm-end mt-2 mt-sm-0 d-flex justify-content-end gap-2">
+            
+            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#createPackModal">
+                <i class="mdi mdi-plus me-1"></i> New
+            </button>
+
+            <div class="btn-group">
+                <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <%= (locals.currentPack) ? currentPack.name : 'Select Pack' %> <i class="mdi mdi-chevron-down ms-1"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <% if(packs && packs.length > 0) { %>
+                        <% packs.forEach(p => { %>
+                            <a class="dropdown-item <%= (locals.currentPack && p.id === currentPack.id) ? 'active' : '' %>" href="/filing/<%= matterId %>?packId=<%= p.id %>">
+                                <%= p.name %> <span class="text-muted small">(<%= p.pack_type %>)</span>
+                            </a>
+                        <% }) %>
+                    <% } else { %>
+                        <span class="dropdown-item disabled">No packs created yet</span>
+                    <% } %>
+                </div>
+            </div>
+
+            <button onclick="generateExport('<%= (locals.currentPack) ? currentPack.id : '' %>')" class="btn btn-success" <%= (!locals.currentPack) ? 'disabled' : '' %>>
+                <i class="mdi mdi-export me-1"></i> Export
+            </button>
+        </div>
       </div>
 
-      <!-- Tabs -->
-      <ul class="nav nav-tabs" role="tablist">
-        <li class="nav-item">
-          <a class="nav-link active" data-bs-toggle="tab" href="#upload">
-            Upload Pleadings
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#merge">
-            Merge Pack
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#indexing">
-            Indexing
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#signatories">
-            Signatories
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#oath">
-            Oath
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#checklist">
-            Filing Review
-          </a>
-        </li>
-      </ul>
+      <div class="row">
+        
+        <div class="col-xl-3 col-lg-4">
+            
+            <div class="card">
+                <div class="card-body p-2">
+                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist">
+                        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#upload">
+                            <i class="mdi mdi-cloud-upload"></i> Upload Pleadings
+                        </button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#merge">
+                            <i class="mdi mdi-file-document-multiple"></i> Merge Pack
+                        </button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#indexing">
+                            <i class="mdi mdi-format-list-numbered"></i> Indexing
+                        </button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#signatories">
+                            <i class="mdi mdi-pen"></i> Signatories
+                        </button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#oath">
+                            <i class="mdi mdi-hand-right"></i> Oath
+                        </button>
+                        <hr class="my-2">
+                        <button class="nav-link bg-light text-dark" data-bs-toggle="pill" data-bs-target="#checklist">
+                            <i class="mdi mdi-clipboard-check"></i> Filing Review
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-      <!-- Tab Content -->
-      <div class="tab-content mt-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Filing Status</h6>
+                    <div class="text-center">
+                        <% if(checklist.status === 'Ready to File') { %>
+                             <div class="badge badge-soft-success font-size-14 w-100 p-2">Ready to File</div>
+                        <% } else if(checklist.status === 'Completed') { %>
+                            <div class="badge badge-soft-success font-size-14 w-100 p-2">Checklist Done</div>
+                        <% } else if(checklist.status === 'In Progress') { %>
+                            <div class="badge badge-soft-warning font-size-14 w-100 p-2">In Progress</div>
+                        <% } else { %>
+                            <div class="badge badge-soft-secondary font-size-14 w-100 p-2">Not Started</div>
+                        <% } %>
+                        <p class="text-muted mt-2 mb-0 font-size-12">
+                            Last update: <%= checklist.updated_at ? new Date(checklist.updated_at).toLocaleDateString() : 'Never' %>
+                        </p>
 
-        <div id="upload" class="tab-pane fade show active">
-          <%- include('filing/upload') %>
+                        <div class="mt-3 d-grid">
+                            <button id="btnMarkReady" class="btn btn-primary btn-sm" onclick="markReady()">
+                                <i class="mdi mdi-check-decagram me-1"></i> Mark Ready to File
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
-        <div id="merge" class="tab-pane fade">
-          <%- include('filing/merge-pack') %>
+        <div class="col-xl-9 col-lg-8">
+            
+            <div id="inlineError" class="alert alert-danger alert-dismissible fade show d-none" role="alert">
+                <i class="mdi mdi-alert-circle-outline me-2"></i>
+                <strong class="me-1">Error:</strong> <span id="inlineErrorMsg">Validation Failed</span>
+                <button type="button" class="btn-close" onclick="hideError()"></button>
+            </div>
+
+            <div class="tab-content text-muted">
+                <div id="upload" class="tab-pane fade show active">
+                    <%- include('filing/upload') %>
+                </div>
+                <div id="merge" class="tab-pane fade">
+                    <%- include('filing/merge-pack') %>
+                </div>
+                <div id="indexing" class="tab-pane fade">
+                    <%- include('filing/indexing') %>
+                </div>
+                <div id="signatories" class="tab-pane fade">
+                    <%- include('filing/signatories') %>
+                </div>
+                <div id="oath" class="tab-pane fade">
+                    <%- include('filing/oath') %>
+                </div>
+                <div id="checklist" class="tab-pane fade">
+                    <%- include('filing/checklist') %>
+                </div>
+            </div>
+
+           <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Export History</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-centered table-nowrap mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Export ID</th> <th>Date</th>
+                                    <th>Pack Name</th>
+                                    <th>Created By</th> <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if(locals.exportHistory && exportHistory.length > 0) { %>
+                                    <% exportHistory.forEach(job => { %>
+                                        <tr>
+                                            <td>#<%= job.id %></td> <td><%= new Date(job.created_at).toLocaleString() %></td>
+                                            <td><%= job.pack_name || 'Main Bundle' %></td>
+                                            <td>Admin</td> <td>
+                                                <span class="badge badge-soft-success"><%= job.status %></span>
+                                            </td>
+                                            <td>
+                                                <a href="<%= job.file_path %>" class="btn btn-sm btn-primary" download>
+                                                    <i class="mdi mdi-download me-1"></i> Download
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr><td colspan="6" class="text-center text-muted">No exports generated yet.</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
-        <div id="indexing" class="tab-pane fade">
-          <%- include('filing/indexing') %>
-        </div>
-
-        <div id="signatories" class="tab-pane fade">
-          <%- include('filing/signatories') %>
-        </div>
-
-        <div id="oath" class="tab-pane fade">
-          <%- include('filing/oath') %>
-        </div>
-
-        <div id="checklist" class="tab-pane fade">
-          <%- include('filing/checklist') %>
-        </div>
-
-      </div>
-
-    </div>
-
-    <%- include('../partials/footer') %>
+      </div> </div> <%- include('../partials/footer') %>
   </div>
 </div>
+
+<div class="modal fade" id="createPackModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Filing Pack</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/filing/<%= matterId %>/pack" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Pack Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Additional Affidavit Pack" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Pack Type</label>
+                        <select name="pack_type" class="form-select">
+                            <option value="Main Filing">Main Filing Bundle</option>
+                            <option value="Additional Docs">Additional Documents</option>
+                            <option value="IA Pack">Interlocutory Application (IA)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Initial Documents (Optional)</label>
+                        <select name="selected_docs" class="form-select" multiple size="3">
+                            <% if(documents && documents.length > 0) { %>
+                                <% documents.forEach(doc => { %>
+                                    <option value="<%= doc.id %>"><%= doc.title %></option>
+                                <% }) %>
+                            <% } else { %>
+                                <option disabled>No documents uploaded yet</option>
+                            <% } %>
+                        </select>
+                        <small class="text-muted">Hold Ctrl/Cmd to select multiple</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Create Pack</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// UI Helper: Show Inline Error (No Alert Spam)
+function showError(msg) {
+    const el = document.getElementById('inlineError');
+    const txt = document.getElementById('inlineErrorMsg');
+    txt.innerText = msg;
+    el.classList.remove('d-none');
+    
+    // Scroll to top so user sees it
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function hideError() {
+    document.getElementById('inlineError').classList.add('d-none');
+}
+
+async function markReady() {
+    if(!confirm("Are you sure? This will lock the checklist and enable final export.")) return;
+    hideError();
+
+    try {
+        const res = await fetch('/filing/<%= matterId %>/mark-ready', { method: 'POST' });
+        const data = await res.json();
+        
+        if(data.success) {
+            // Success: Reload page to show Green Badge
+            location.reload();
+        } else {
+            // Failure: Show clean inline error
+            showError("Checklist Incomplete: " + data.message);
+        }
+    } catch (err) {
+        showError("Server Connection Failed");
+    }
+}
+
+async function generateExport(packId) {
+    if (!packId) {
+        showError("No pack selected to export. Please create or select a pack.");
+        return;
+    }
+    hideError();
+
+    // 1. UI Feedback
+    const btn = event.currentTarget; 
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="mdi mdi-spin mdi-loading me-1"></i> Processing...';
+    
+    try {
+        // 2. Req satisfies POST requirement
+        const res = await fetch(`/filing/pack/${packId}/export`, { method: 'POST' });
+        const data = await res.json();
+        
+        if(data.success) {
+            location.reload(); // Success: Reload to show History
+        } else {
+            // Failure: Reset button and show error
+            showError(data.message);
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    } catch (err) {
+        showError("Server Error: " + err.message);
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    }
+}
+</script>
 
 <%- include('../partials/footer-scripts') %>
 </body>

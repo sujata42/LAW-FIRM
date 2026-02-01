@@ -38,10 +38,18 @@
               <!-- Matter -->
               <div class="col-md-6">
                 <label class="form-label">Link to Matter</label>
-                <select name="matter_id" class="form-control">
-                  <option value="">— Not linked —</option>
-                  <!-- future: populate from matters -->
-                </select>
+<select name="matter_id" class="form-select">
+    <option value="">— Not linked —</option>
+    
+    <% if (typeof matters !== 'undefined' && matters.length > 0) { %>
+        <% matters.forEach(item => { %>
+            <option value="<%= item.id %>">
+                #<%= item.id %> - <%= item.title %>
+            </option>
+        <% }) %>
+    <% } %>
+    
+</select>
               </div>
 
               <!-- Document Type -->

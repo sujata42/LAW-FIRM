@@ -1,66 +1,60 @@
-// // new code 
-
-// const express = require("express");
-// const router = express.Router();
-// const controller = require("../controllers/documents.controller");
-
-// // Document Center
-// router.get("/", controller.listDocuments);
-// router.post("/upload", controller.uploadDocument);
-// router.post("/:documentId/version", controller.createVersion);
-
-// // Templates
-// router.get("/templates", controller.listTemplates);
-// router.get("/templates/create", controller.createTemplateForm);
-// router.post("/templates", controller.storeTemplate);
-
-// // E-Filing
-// router.post("/efile/:matterId/review", controller.submitEfileReview);
-
-// module.exports = router;
-
-
-//new code according to task
 const express = require("express");
 const router = express.Router();
 const controller = require("../controllers/documents.controller");
+const multer = require("multer");
 
 /*
 |--------------------------------------------------------------------------
-| DOCUMENT CENTER
+| MULTER CONFIG (File Uploads)
 |--------------------------------------------------------------------------
 */
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "public/uploads/");
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + "-" + file.originalname);
+  },
+});
+const upload = multer({ storage: storage });
 
-// List documents
+/*
+|--------------------------------------------------------------------------
+| 1. STATIC ROUTES (MUST COME FIRST!)
+|--------------------------------------------------------------------------
+| These are specific pages. If you put them below the dynamic routes, 
+| the server will think "templates" is an ID and crash.
+*/
+
+// List All Documents
 router.get("/", controller.list);
 
-// Upload document (form + submit)
-router.get("/create", controller.createForm);
-router.post("/create", controller.store);
-
-// Create new version
-router.post("/:documentId/version", controller.createVersion);
-
-/*
-|--------------------------------------------------------------------------
-| DOCUMENT TEMPLATES
-|--------------------------------------------------------------------------
-*/
-
+// Templates Routes
 router.get("/templates", controller.templates);
 router.get("/templates/create", controller.templateCreateForm);
 router.post("/templates/create", controller.templateStore);
 
+// Create Document Routes
+router.get("/create", controller.createForm);
+router.post("/create", upload.single("document_file"), controller.store);
+
 /*
 |--------------------------------------------------------------------------
-| FILING WORKSPACE
+| 2. DYNAMIC ROUTES (MUST COME LAST!)
 |--------------------------------------------------------------------------
+| These routes use variables like :documentId. They catch "everything else".
 */
 
-// Filing workspace page
-router.get("/filing/:matterId", controller.filingWorkspace);
+// Show Single Document Details
+router.get("/:documentId", controller.show);
 
-// Filing checklist save
-router.post("/filing/:matterId/checklist", controller.saveChecklist);
+// Delete Document
+router.post("/:documentId/delete", controller.deleteDocument);
+
+// Create New Version
+router.post("/:documentId/version", upload.single("document_file"), controller.createVersion);
+
+// Download Version
+router.get("/version/:versionId/download", controller.downloadVersion);
 
 module.exports = router;

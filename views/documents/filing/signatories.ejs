@@ -2,96 +2,131 @@
   <div class="card-body">
 
     <h5 class="mb-3">Signatories</h5>
+    <p class="text-muted">Assign signatories and their signing method for this filing.</p>
 
-    <p class="text-muted">
-      Assign signatories and their signing method for this filing.
-    </p>
-
-    <!-- Add Signatory -->
-    <div class="row g-2 mb-3">
-
+    <div class="row g-2 mb-3 align-items-end">
       <div class="col-md-4">
-        <input
-          class="form-control"
-          placeholder="Role (e.g. Petitioner, Advocate)"
-        >
+        <label class="form-label small">Role</label>
+        <input id="sig_role" class="form-control" placeholder="e.g. Petitioner, Advocate">
       </div>
 
       <div class="col-md-4">
-        <input
-          class="form-control"
-          placeholder="Signer Name"
-        >
+        <label class="form-label small">Signer Name</label>
+        <input id="sig_name" class="form-control" placeholder="Enter Name">
       </div>
 
-      <div class="col-md-4">
-        <select class="form-control">
-          <option>OTP</option>
-          <option>eSign</option>
+      <div class="col-md-2">
+        <label class="form-label small">Method</label>
+        <select id="sig_method" class="form-control">
+          <option value="OTP">OTP</option>
+          <option value="eSign">eSign</option>
+          <option value="Physical">Physical</option>
         </select>
       </div>
 
+      <div class="col-md-2">
+        <button class="btn btn-success w-100" onclick="addSigRow()">
+          <i class="mdi mdi-plus"></i> Add
+        </button>
+      </div>
     </div>
 
-    <div class="mb-4">
-      <button class="btn btn-primary">
-        Add Signatory
-      </button>
-    </div>
-
-    <!-- Signatories List -->
-    <table class="table table-bordered align-middle">
+    <table class="table table-bordered align-middle table-sm">
       <thead class="table-light">
         <tr>
           <th>Role</th>
           <th>Name</th>
           <th>Method</th>
+          <th style="width: 50px;"></th>
         </tr>
       </thead>
-      <tbody>
-        <tr>
-          <td>Petitioner</td>
-          <td>Rahul Sharma</td>
-          <td>OTP</td>
-        </tr>
-        <tr>
-          <td>Advocate</td>
-          <td>Adv. Mehta</td>
-          <td>eSign</td>
-        </tr>
-      </tbody>
+      <tbody id="sig_table_body">
+        </tbody>
     </table>
+
+    <div class="d-flex justify-content-end mt-4">
+      <button class="btn btn-primary" onclick="saveSignatories()">
+        <i class="mdi mdi-content-save me-1"></i> Save Signatories
+      </button>
+    </div>
 
   </div>
 </div>
 
-
-<!-- new code  -->
- <div class="d-flex justify-content-end mt-3">
-  <button class="btn btn-primary" onclick="saveSignatories()">
-    Save Signatories
-  </button>
-</div>
-
 <script>
+  // A. ADD ROW FUNCTION
+  function addSigRow() {
+    // 1. Get values from inputs
+    const role = document.getElementById('sig_role').value;
+    const name = document.getElementById('sig_name').value;
+    const method = document.getElementById('sig_method').value;
+
+    // 2. Validation
+    if (!role || !name) {
+      alert("Please enter both Role and Name");
+      return;
+    }
+
+    // 3. Create HTML Row
+    const row = `
+      <tr>
+        <td class="s-role">${role}</td>
+        <td class="s-name">${name}</td>
+        <td class="s-method">${method}</td>
+        <td>
+            <button class="btn btn-sm text-danger" onclick="this.closest('tr').remove()">
+                <i class="mdi mdi-delete"></i>
+            </button>
+        </td>
+      </tr>
+    `;
+
+    // 4. Append to Table
+    document.getElementById('sig_table_body').insertAdjacentHTML('beforeend', row);
+
+    // 5. Clear Inputs
+    document.getElementById('sig_role').value = '';
+    document.getElementById('sig_name').value = '';
+  }
+
+  // B. SAVE FUNCTION
   function saveSignatories() {
-    fetch('/api/filing/<%= matterId %>/signatories', {
+    // 1. Scrape data from the table
+    const rows = document.querySelectorAll('#sig_table_body tr');
+    const payload = [];
+
+    rows.forEach(row => {
+        payload.push({
+            role: row.querySelector('.s-role').innerText,
+            name: row.querySelector('.s-name').innerText,
+            method: row.querySelector('.s-method').innerText
+        });
+    });
+
+    if (payload.length === 0) return alert("Please add at least one signatory.");
+
+    // 2. Send to Backend
+    // Note: URL is /filing/... (matches your app.js)
+    fetch('/filing/<%= matterId %>/signatories', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        signatories: [
-          { role: 'Petitioner', name: 'Rahul Sharma', method: 'OTP' },
-          { role: 'Advocate', name: 'Adv Mehta', method: 'eSign' }
-        ]
+        signatories: payload
       })
     })
     .then(res => res.json())
     .then(data => {
       if (data.success) {
-        alert('Signatories saved');
+        alert('Signatories saved successfully!');
+      } else {
+        alert('Failed to save data.');
       }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Error connecting to server.');
     });
   }
 </script>

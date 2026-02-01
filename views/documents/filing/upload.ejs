@@ -3,50 +3,45 @@
 
     <h5 class="mb-3">Upload Pleadings</h5>
 
-    <form>
+    <form action="/filing/<%= matterId %>/upload" method="POST" enctype="multipart/form-data">
       <div class="row g-3">
 
-        <!-- Document Title -->
         <div class="col-md-6">
-          <label class="form-label">Document Title</label>
-          <input class="form-control" placeholder="Enter document title">
+          <label class="form-label">Document Title <span class="text-danger">*</span></label>
+          <input type="text" name="title" class="form-control" placeholder="Enter document title" required>
         </div>
 
-        <!-- Document Type -->
         <div class="col-md-3">
           <label class="form-label">Document Type</label>
-          <select class="form-control">
-            <option>Petition</option>
-            <option>Annexure</option>
-            <option>Affidavit</option>
-            <option>Vakalatnama</option>
-            <option>Evidence</option>
-            <option>Other</option>
+          <select name="document_type" class="form-control">
+            <option value="Petition">Petition</option>
+            <option value="Annexure">Annexure</option>
+            <option value="Affidavit">Affidavit</option>
+            <option value="Vakalatnama">Vakalatnama</option>
+            <option value="Evidence">Evidence</option>
+            <option value="Other">Other</option>
           </select>
         </div>
 
-        <!-- Version -->
         <div class="col-md-3">
           <label class="form-label">Version</label>
-          <input class="form-control" value="v1" readonly>
+          <input class="form-control bg-light" value="v1" readonly>
         </div>
 
-        <!-- Tags -->
         <div class="col-md-6">
           <label class="form-label">Tags</label>
-          <input class="form-control" placeholder="urgent, draft">
+          <input type="text" name="tags" class="form-control" placeholder="urgent, draft">
         </div>
 
-        <!-- File -->
         <div class="col-md-6">
-          <label class="form-label">Upload File</label>
-          <input type="file" class="form-control">
+          <label class="form-label">Upload File <span class="text-danger">*</span></label>
+          <input type="file" name="document_file" class="form-control" required>
         </div>
 
       </div>
 
       <div class="mt-3">
-        <button type="button" class="btn btn-primary">
+        <button type="submit" class="btn btn-primary">
           Upload Document
         </button>
       </div>

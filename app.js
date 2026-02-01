@@ -1,57 +1,77 @@
 const express = require('express');
 const path = require('path');
 require('dotenv').config();
-
-const app = express();
-
-// UI routes
-const route = require('./routes/route');
-
-// API routes
-const documentsRoutes = require('./server/routes/documents.routes');
-
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
-const upload = require('express-fileupload');
 
+// Initialize App
+const app = express();
+
+/*
+|--------------------------------------------------------------------------
+| 1. MIDDLEWARE SETUP
+|--------------------------------------------------------------------------
+*/
+// View Engine
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
-app.use(upload());
+// Body Parsers (Required for forms and JSON data)
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Static Files (CSS, JS, Images)
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Cookies & Session
+app.use(cookieParser());
 app.use(session({
-  secret: 'nodedemo',
+  secret: 'nodedemo', // Change this in production
   resave: false,
   saveUninitialized: true
 }));
 
-app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+/*
+|--------------------------------------------------------------------------
+| 2. ROUTES REGISTRATION
+|--------------------------------------------------------------------------
+*/
 
-// UI ROUTES
-app.use('/', route);
+// A. Main Dashboard & Auth (Login, Dashboard, etc.)
+app.use('/', require('./routes/route')); 
 
-// 🔥 API ROUTES (THIS WAS MISSING)
-app.use('/api', documentsRoutes);
-app.use('/api', require('./server/routes/indexes.routes'));
-app.use('/api', require('./server/routes/signatories.routes'));
-app.use('/api', require('./server/routes/oath.routes'));
-app.use('/api', require('./server/routes/oath.routes'));
-app.use("/api/filing", require("./server/routes/filing.routes"));
+// B. Document Center (Templates, Versions, Document List)
+app.use('/documents', require('./server/routes/documents.routes'));
 
-// app.use("/api", require("./server/routes/filing.routes"));      //new code line 
-
+// C. Filing Workspace (Packs, Checklists, Indexing, Uploads)
+app.use('/filing', require('./server/routes/filing.routes'));
 
 
-// new code according to task 
-const documentRoutes = require("./server/routes/documents.routes");
-app.use("/documents", documentRoutes);
+// ... existing routes ...
+app.use('/filing', require('./server/routes/filing.routes'));
+
+// --- ADD THIS TO FIX THE LINK ---
+app.get('/documents/filing/:matterId', (req, res) => {
+    res.redirect(`/filing/${req.params.matterId}`);
+});
+
+/*
+|--------------------------------------------------------------------------
+| 3. START SERVER
+|--------------------------------------------------------------------------
+*/
+// ...
 
 
+
+
+
+/*
+|--------------------------------------------------------------------------
+| 3. START SERVER
+|--------------------------------------------------------------------------
+*/
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
-

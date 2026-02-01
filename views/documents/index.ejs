@@ -13,105 +13,101 @@
   <div class="page-content">
     <div class="page-container">
 
-      <!-- Page Title -->
-      <div class="page-title-box mb-3 d-flex justify-content-between align-items-center">
+      <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="page-title">Document Center</h4>
         <a href="/documents/create" class="btn btn-primary">
           Upload Document
         </a>
       </div>
 
-      <!-- Filters -->
-      <div class="card mb-3">
-        <div class="card-body row g-2">
-          <div class="col-md-3">
-            <select class="form-control">
-              <option value="">All Matters</option>
-              <!-- future: populate from matters -->
-            </select>
-          </div>
-
-          <div class="col-md-2">
-            <select class="form-control">
-              <option value="">All Types</option>
-              <option>Petition</option>
-              <option>Annexure</option>
-              <option>Affidavit</option>
-              <option>Vakalatnama</option>
-              <option>Evidence</option>
-              <option>Other</option>
-            </select>
-          </div>
-
-          <div class="col-md-2">
-            <input class="form-control" placeholder="Uploaded By">
-          </div>
-
-          <div class="col-md-3">
-            <input type="date" class="form-control">
-          </div>
-
-          <div class="col-md-2">
-            <button class="btn btn-outline-primary w-100">
-              Apply
-            </button>
-          </div>
+      <div class="card mb-4">
+        <div class="card-body">
+            <form class="row g-3 align-items-center">
+                <div class="col-md-3">
+                    <input type="text" class="form-control" placeholder="All Matters">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select">
+                        <option value="">All Types</option>
+                        <option value="Petition">Petition</option>
+                        <option value="Affidavit">Affidavit</option>
+                        <option value="Annexure">Annexure</option>
+                        <option value="Vakalatnama">Vakalatnama</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="form-control" placeholder="Uploaded By">
+                </div>
+                <div class="col-md-3">
+                    <input type="date" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-primary w-100">Apply</button>
+                </div>
+            </form>
         </div>
       </div>
 
-      <!-- Documents Table -->
       <div class="card">
-        <div class="card-body">
-          <table class="table table-bordered align-middle">
-            <thead class="table-light">
-              <tr>
-                <th>Doc Title</th>
-                <th>Matter</th>
-                <th>Type</th>
-                <th>Version</th>
-                <th>Updated At</th>
-                <th class="text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% if (documents && documents.length > 0) { %>
-                <% documents.forEach(doc => { %>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover table-centered mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Doc Title</th>
+                  <th>Matter</th>
+                  <th>Type</th>
+                  <th>Version</th>
+                  <th>Updated At</th>
+                  <th class="text-end pe-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (documents.length > 0) { %>
+                  <% documents.forEach(doc => { %>
+                    <tr>
+                      <td class="ps-4">
+                        <span class="fw-medium"><%= doc.title %></span>
+                      </td>
+
+                      <td>
+                        <% if (doc.matter_id) { %>
+                            #<%= doc.matter_id %>
+                        <% } else { %>
+                            -
+                        <% } %>
+                      </td>
+
+                      <td><%= doc.document_type %></td>
+
+                      <td><%= doc.latest_version %></td>
+
+                      <td>
+                        <%= new Date(doc.updated_at).toLocaleDateString() %>
+                      </td>
+
+                      <td class="text-end pe-4">
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="/documents/<%= doc.id %>" class="btn btn-sm btn-outline-primary px-3">View</a>
+                            <a href="/documents/<%= doc.id %>#versions" class="btn btn-sm btn-outline-secondary px-3">Versions</a>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }) %>
+                <% } else { %>
                   <tr>
-                    <td><%= doc.title %></td>
-                    <td>
-                      <%= doc.matter_id ? ('Matter #' + doc.matter_id) : '-' %>
-                    </td>
-                    <td><%= doc.document_type %></td>
-                    <td><%= doc.latest_version %></td>
-                    <td>
-                      <%= doc.updated_at
-                        ? new Date(doc.updated_at).toLocaleDateString()
-                        : '-' %>
-                    </td>
-                    <td class="text-center">
-                      <a href="#" class="btn btn-sm btn-outline-primary">View</a>
-                      <button
-                        class="btn btn-sm btn-outline-secondary"
-                        data-document-id="<%= doc.id %>">
-                        Versions
-                      </button>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                      No documents found. Upload one to get started!
                     </td>
                   </tr>
-                <% }) %>
-              <% } else { %>
-                <tr>
-                  <td colspan="6" class="text-center text-muted">
-                    No documents found
-                  </td>
-                </tr>
-              <% } %>
-            </tbody>
-          </table>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
     </div>
-
     <%- include('../partials/footer') %>
   </div>
 </div>

@@ -1,102 +1,99 @@
 <div class="card">
-  <div class="card-body">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Indexing</h5>
+        <p class="text-muted small">Define the page numbers for the final filing pack.</p>
 
-    <h5 class="mb-3">Indexing</h5>
+        <div class="row g-2 mb-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small">Index Title</label>
+                <input type="text" id="idx_title" class="form-control" placeholder="e.g. List of Dates">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">From</label>
+                <input type="text" id="idx_from" class="form-control" placeholder="1">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">To</label>
+                <input type="text" id="idx_to" class="form-control" placeholder="5">
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-success w-100" onclick="addIndexRow()">
+                    + Add
+                </button>
+            </div>
+        </div>
 
-    <p class="text-muted">
-      Define index entries with page ranges for the filing pack.
-    </p>
+        <table class="table table-bordered table-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th width="100">From</th>
+                    <th width="100">To</th>
+                    <th width="50"></th>
+                </tr>
+            </thead>
+            <tbody id="index_table_body">
+                </tbody>
+        </table>
 
-    <!-- Add Index Entry -->
-    <div class="row g-2 mb-3">
-      <div class="col-md-6">
-        <input
-          class="form-control"
-          placeholder="Index Title (e.g. Petition)"
-        >
-      </div>
-
-      <div class="col-md-3">
-        <input
-          type="number"
-          class="form-control"
-          placeholder="From Page"
-        >
-      </div>
-
-      <div class="col-md-3">
-        <input
-          type="number"
-          class="form-control"
-          placeholder="To Page"
-        >
-      </div>
+        <button class="btn btn-primary mt-3" onclick="saveIndexing()">Save Indexing</button>
     </div>
-
-    <div class="mb-4">
-      <button class="btn btn-success">
-        Add Index Entry
-      </button>
-    </div>
-
-    <!-- Index List -->
-    <table class="table table-bordered align-middle">
-      <thead class="table-light">
-        <tr>
-          <th>Index Title</th>
-          <th>From</th>
-          <th>To</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Petition</td>
-          <td>1</td>
-          <td>12</td>
-        </tr>
-        <tr>
-          <td>Affidavit</td>
-          <td>13</td>
-          <td>18</td>
-        </tr>
-      </tbody>
-    </table>
-
-  </div>
-</div>
-
-<!-- new code  -->
- <div class="d-flex justify-content-end mt-3">
-  <button class="btn btn-success" onclick="saveIndexing()">
-    Save Indexing
-  </button>
 </div>
 
 <script>
-  function saveIndexing() {
-    fetch('/api/filing/<%= matterId %>/indexing', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        items: [
-          { title: 'Petition', from: 1, to: 10 },
-          { title: 'Affidavit', from: 11, to: 15 }
-        ]
-      })
-    })
-    .then(res => res.json())
-    .then(data => {
-      if (data.success) {
-        alert('Indexing saved successfully');
-      } else {
-        alert('Failed to save indexing');
-      }
-    })
-    .catch(err => {
-      console.error(err);
-      alert('Indexing API error');
-    });
-  }
+    // 1. Add Row to Table (Frontend only)
+    function addIndexRow() {
+        const title = document.getElementById('idx_title').value;
+        const from = document.getElementById('idx_from').value;
+        const to = document.getElementById('idx_to').value;
+
+        if(!title) return alert("Enter a title");
+
+        const row = `
+            <tr>
+                <td class="idx-title">${title}</td>
+                <td class="idx-from">${from}</td>
+                <td class="idx-to">${to}</td>
+                <td><button class="btn btn-sm text-danger" onclick="this.closest('tr').remove()">x</button></td>
+            </tr>
+        `;
+        document.getElementById('index_table_body').insertAdjacentHTML('beforeend', row);
+        
+        // Clear inputs
+        document.getElementById('idx_title').value = '';
+        document.getElementById('idx_from').value = '';
+        document.getElementById('idx_to').value = '';
+    }
+
+    // 2. Save to Backend
+    async function saveIndexing() {
+        const rows = document.querySelectorAll('#index_table_body tr');
+        const payload = [];
+
+        rows.forEach(row => {
+            payload.push({
+                title: row.querySelector('.idx-title').innerText,
+                from: row.querySelector('.idx-from').innerText,
+                to: row.querySelector('.idx-to').innerText
+            });
+        });
+
+        try {
+            const res = await fetch('/filing/<%= matterId %>/indexing', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: payload })
+            });
+            const data = await res.json();
+            
+            if(data.success) {
+                alert("Indexing saved successfully!");
+            } else {
+                alert("Error saving indexing.");
+            }
+        } catch(err) {
+            console.error(err);
+            alert("API Connection Failed");
+        }
+    }
 </script>

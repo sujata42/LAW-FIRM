@@ -1,0 +1,115 @@
+<%- include('../partials/html') %>
+
+<head>
+  <%- include('../partials/title-meta', { title: title }) %>
+  <%- include('../partials/head-css') %>
+</head>
+
+<body>
+<div class="wrapper">
+  <%- include('../partials/menu') %>
+
+  <div class="page-content">
+    <div class="page-container">
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center">
+            <a href="/documents" class="btn btn-light me-3"><i class="mdi mdi-arrow-left"></i> Back</a>
+            <h4 class="page-title mb-0"><%= doc.title %></h4>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-danger">Delete</button>
+            <button class="btn btn-primary">Download Latest</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Metadata</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless mb-0">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted ps-0">Document ID</td>
+                                <td class="fw-medium text-end">#<%= doc.id %></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted ps-0">Type</td>
+                                <td class="text-end"><span class="badge badge-outline-primary"><%= doc.document_type %></span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted ps-0">Matter</td>
+                                <td class="text-end">
+                                    <% if (doc.matter_title) { %>
+                                        <a href="#" class="text-primary"><%= doc.matter_title %></a>
+                                    <% } else { %>
+                                        <span class="text-muted">-</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted ps-0">Created At</td>
+                                <td class="text-end"><%= new Date(doc.created_at).toLocaleDateString() %></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8" id="versions">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Version History</h5>
+                    <form action="/documents/<%= doc.id %>/version" method="POST">
+                        <button type="submit" class="btn btn-sm btn-soft-secondary">
+                            + Create New Version
+                        </button>
+                    </form>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Version</th>
+                                    <th>Uploaded At</th>
+                                    <th>File Path</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% versions.forEach(ver => { %>
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-info"><%= ver.version %></span>
+                                            <% if (ver.version === versions[0].version) { %>
+                                                <span class="badge bg-soft-success ms-1">Latest</span>
+                                            <% } %>
+                                        </td>
+                                        <td><%= new Date(ver.uploaded_at).toLocaleString() %></td>
+                                        <td class="text-muted"><small>.../uploads/<%= ver.version %></small></td>
+                                        <td class="text-end">
+                                            <a href="#" class="btn btn-sm btn-link">Download</a>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+    </div>
+    <%- include('../partials/footer') %>
+  </div>
+</div>
+
+<%- include('../partials/footer-scripts') %>
+</body>
+</html>
