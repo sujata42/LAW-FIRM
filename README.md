@@ -4,7 +4,6 @@ This repository contains the implementation of the **Document Center and Filing 
 
 The module is designed to work for **India + global law firms** and supports document management, filing preparation, and structured workflows around legal matters.
 
----
 
 ## 📌 Module Scope
 
